@@ -24,9 +24,11 @@ rag/
   ingest.py       ingestion pipeline: load -> chunk -> embed -> store   (CLI)
   retriever.py    dense, BM25 and hybrid (RRF) retrieval
   answer.py       answer generation with citations                      (CLI)
+  api.py          FastAPI service: /health, /sources, /ingest, /search, /ask
 scripts/
   ingest.sh       run ingestion
   ask.sh          ask a question
+  serve.sh        start the API server
 tests/            pipeline tests (fake embedder, no model download)
 notebook/         original exploration notebooks
 data/pdf/         your PDFs (local only, not tracked by git)
@@ -64,6 +66,31 @@ scripts/ask.sh "question" --retrieve-only     # inspect retrieved chunks without
 scripts/ask.sh "question" --top-k 8 --verbose
 ```
 
+## API
+
+Run the pipeline as a service: models and indexes load once, then every request reuses them.
+
+```bash
+scripts/serve.sh                 # http://127.0.0.1:8000, interactive docs at /docs
+scripts/serve.sh --reload        # auto-restart on code changes (development)
+```
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | status, chunk and document counts, LLM configured, ingestion running |
+| GET | `/sources` | indexed documents |
+| POST | `/ingest` | re-index `data/pdf/` in the background (poll `/health`) |
+| POST | `/search` | top-k chunks for a query, no LLM |
+| POST | `/ask` | answer with numbered citations |
+
+```bash
+curl -s localhost:8000/health
+curl -s -X POST localhost:8000/search -H "Content-Type: application/json" -d '{"query": "steering vector", "top_k": 3}'
+curl -s -X POST localhost:8000/ask    -H "Content-Type: application/json" -d '{"question": "How is a steering vector computed?"}'
+```
+
+The server listens on `127.0.0.1` only, because the API has no authentication yet.
+
 ## Your documents
 
 The repository ships **without documents**: PDFs in `data/pdf/` are git-ignored, so the corpus stays on your machine and nothing copyrighted or private is published. Put any PDFs there (subfolders are searched too) and run `scripts/ingest.sh`.
@@ -89,7 +116,7 @@ uv run pytest
 - [x] PDF ingestion, chunking, embeddings, ChromaDB storage
 - [x] Hybrid retrieval (dense + BM25 + RRF)
 - [x] LLM answering with citations
-- [ ] FastAPI service (`/ingest`, `/search`, `/ask`)
+- [x] FastAPI service (`/health`, `/sources`, `/ingest`, `/search`, `/ask`)
 - [ ] MCP server exposing the retriever as a tool
 - [ ] Multi-agent extension: retrieval and research agents communicating over A2A
 - [ ] n8n workflow for automatic ingestion
