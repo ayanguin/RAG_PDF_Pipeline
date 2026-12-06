@@ -23,6 +23,7 @@ RAG_PDF_Pipeline/
 ├── notebook/               original exploration notebooks (not used by the pipeline)
 ├── .env.example            template for .env (API keys, model names, paths)
 ├── pyproject.toml          dependencies (uv)
+├── requirement.txt         pinned dependencies for pip, exported from uv.lock
 └── ARCHITECTURE.md         this file
 ```
 
