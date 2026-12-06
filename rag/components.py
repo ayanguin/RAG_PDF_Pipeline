@@ -22,7 +22,7 @@ class EmbeddingManager:
         self.model_name = model_name
         self.query_prompt = query_prompt or None
         self.model = SentenceTransformer(model_name)
-        log.info("Embedding dimension: %d", self.model.get_embedding_dimension())
+        log.info("Embedding dimension: %d", self.model.get_sentence_embedding_dimension())
 
     def embed(self, texts: list[str], is_query: bool = False) -> np.ndarray:
         """Embed documents (is_query=False) or search queries (is_query=True, adds the query prompt)."""
