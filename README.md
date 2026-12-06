@@ -29,7 +29,7 @@ scripts/
   ask.sh          ask a question
 tests/            pipeline tests (fake embedder, no model download)
 notebook/         original exploration notebooks
-data/pdf/         put your PDFs here
+data/pdf/         your PDFs (local only, not tracked by git)
 ```
 
 ## Quickstart
@@ -40,6 +40,7 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 uv sync                          # install dependencies
 cp .env.example .env             # then add your API key and model name
 
+cp ~/papers/*.pdf data/pdf/      # add your own PDFs (subfolders are fine)
 scripts/ingest.sh                # index everything in data/pdf/
 scripts/ask.sh "How is a steering vector computed?"
 ```
@@ -62,6 +63,16 @@ scripts/ingest.sh --pdf-dir path/to/pdfs      # index another folder
 scripts/ask.sh "question" --retrieve-only     # inspect retrieved chunks without calling the LLM
 scripts/ask.sh "question" --top-k 8 --verbose
 ```
+
+## Your documents
+
+The repository ships **without documents**: PDFs in `data/pdf/` are git-ignored, so the corpus stays on your machine and nothing copyrighted or private is published. Put any PDFs there (subfolders are searched too) and run `scripts/ingest.sh`.
+
+- Adding or replacing PDFs: run `scripts/ingest.sh` again. Unchanged chunks are overwritten, not duplicated.
+- Deleting PDFs: the next ingestion removes their chunks from the vector store automatically.
+- Scanned PDFs without a text layer are skipped (no OCR).
+
+During development the pipeline was tested on 10 research papers about activation steering and multilingual LLMs (257 pages, 1,112 chunks).
 
 ## Architecture
 
