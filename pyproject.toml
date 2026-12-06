@@ -1,18 +1,25 @@
 [project]
 name = "rag"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "RAG knowledge assistant over PDFs: ingestion, hybrid retrieval (dense + BM25) and LLM answering with citations"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "chromadb>=1.5.5",
-    "faiss-cpu>=1.13.2",
-    "ipykernel>=7.2.0",
-    "langchain>=1.2.11",
-    "langchain-community>=0.4.1",
     "langchain-core>=1.2.18",
-    "pymupdf>=1.27.2",
+    "langchain-text-splitters>=1.0",
+    "numpy>=2.4.3",
+    "openai>=1.0",
     "pypdf>=6.8.0",
+    "python-dotenv>=1.0",
+    "rank-bm25>=0.2.2",
     "sentence-transformers>=5.2.3",
-    "tqdm>=4.67.3",
 ]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+# only needed to run the exploration notebooks in notebook/
+notebooks = ["ipykernel>=7.2.0", "langchain>=1.2.11", "langchain-community>=0.4.1", "pymupdf>=1.27.2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

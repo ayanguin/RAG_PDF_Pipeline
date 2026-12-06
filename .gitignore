@@ -13,3 +13,9 @@ wheels/
 chroma/
 *.bin
 *.sqlite3
+
+# Local data and secrets
+data/vector_store/
+.env
+.DS_Store
+.pytest_cache/
