@@ -53,6 +53,10 @@ scripts/ask.sh "question" --retrieve-only     # inspect retrieved chunks without
 scripts/ask.sh "question" --top-k 8 --verbose
 ```
 
+## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the module diagram, script connections and data flow.
+
 ## Tests
 
 ```bash
