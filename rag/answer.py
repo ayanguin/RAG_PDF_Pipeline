@@ -51,6 +51,15 @@ def generate(query: str, hits: list[dict[str, Any]], client: Any, model: str) ->
     return {"answer": resp.choices[0].message.content.strip(), "sources": sources}
 
 
+def llm_client() -> Any | None:
+    """OpenAI-compatible client from .env, or None if no LLM is configured."""
+    if not config.LLM_MODEL or not os.getenv("OPENAI_API_KEY"):
+        return None
+    from openai import OpenAI  # imported lazily so retrieval-only use needs no LLM setup
+
+    return OpenAI(base_url=config.LLM_BASE_URL)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ask a question over the ingested PDFs.")
     parser.add_argument("question")
@@ -72,12 +81,12 @@ def main() -> int:
             print(f"    {h['content'][:200]!r}")
         return 0
 
-    if not config.LLM_MODEL or not os.getenv("OPENAI_API_KEY"):
+    client = llm_client()
+    if client is None:
         log.error("Set OPENAI_API_KEY and OPENAI_MODEL in .env (see .env.example).")
         return 1
-    from openai import OpenAI
 
-    result = generate(args.question, hits, OpenAI(base_url=config.LLM_BASE_URL), config.LLM_MODEL)
+    result = generate(args.question, hits, client, config.LLM_MODEL)
     print(f"\n{result['answer']}\n")
     for s in result["sources"]:
         print(f"[{s['n']}] {s['file']}, p. {s['page']}")

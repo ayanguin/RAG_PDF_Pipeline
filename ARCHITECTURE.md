@@ -11,10 +11,12 @@ RAG_PDF_Pipeline/
 │   ├── components.py       EmbeddingManager, VectorStore (shared by both pipelines)
 │   ├── ingest.py           ingestion pipeline + CLI entry point
 │   ├── retriever.py        dense, BM25 and hybrid (RRF) retrieval
-│   └── answer.py           answer generation + CLI entry point
+│   ├── answer.py           answer generation + CLI entry point
+│   └── api.py              FastAPI service (loads models once, serves HTTP)
 ├── scripts/
 │   ├── ingest.sh           runs `python -m rag.ingest`
-│   └── ask.sh              runs `python -m rag.answer`
+│   ├── ask.sh              runs `python -m rag.answer`
+│   └── serve.sh            runs `uvicorn rag.api:app`
 ├── tests/
 │   └── test_pipeline.py    pipeline tests with a fake embedder (no model download)
 ├── data/
@@ -36,6 +38,7 @@ flowchart LR
     subgraph scripts
         IS["scripts/ingest.sh"]
         AS["scripts/ask.sh"]
+        SS["scripts/serve.sh"]
     end
 
     subgraph rag
@@ -44,10 +47,15 @@ flowchart LR
         RET["retriever.py"]
         COMP["components.py<br/>EmbeddingManager, VectorStore"]
         CFG["config.py"]
+        API["api.py<br/>FastAPI"]
     end
 
     IS --> ING
     AS --> ANS
+    SS --> API
+    API --> ING
+    API --> ANS
+    API --> RET
     ING --> COMP
     ANS --> RET
     ANS --> COMP
@@ -67,7 +75,8 @@ flowchart LR
 | `components.py` | `EmbeddingManager`: SentenceTransformer embeddings (normalised; query prefix for BGE). `VectorStore`: ChromaDB collection with cosine distance, stable chunk IDs, upsert, source sync | `ingest.py`, `retriever.py`, `answer.py` |
 | `ingest.py` | `load_pdfs` → `split_documents` → `ingest` (embed + upsert + remove deleted files); CLI | `scripts/ingest.sh` |
 | `retriever.py` | `DenseRetriever` (Chroma), `BM25Index` (keyword), `rrf_fuse`, `HybridRetriever` | `answer.py` |
-| `answer.py` | `format_sources` (numbered context), `generate` (LLM call with citation prompt); CLI | `scripts/ask.sh` |
+| `answer.py` | `format_sources` (numbered context), `generate` (LLM call with citation prompt), `llm_client`; CLI | `scripts/ask.sh`, `api.py` |
+| `api.py` | FastAPI app: loads store, embedder, `HybridRetriever` and LLM client once at startup; endpoints `/health`, `/sources`, `/ingest` (background, rebuilds BM25 afterwards), `/search`, `/ask` | `scripts/serve.sh` |
 
 ## Ingestion flow
 
@@ -161,9 +170,8 @@ Changing the embedding model or chunk settings requires `scripts/ingest.sh --res
 
 ## Planned extensions
 
-The CLI modules are thin wrappers, so the same functions can be reused by:
+The API and CLI are thin wrappers around the same functions, which can also be reused by:
 
-- a FastAPI service (`/ingest` → `ingest()`, `/search` → `HybridRetriever.retrieve()`, `/ask` → `generate()`)
 - an MCP server exposing search and ask as tools
 - retrieval and research agents communicating over A2A
 - an n8n workflow that calls `/ingest` when new PDFs arrive

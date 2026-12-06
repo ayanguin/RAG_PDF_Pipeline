@@ -87,9 +87,9 @@ def main() -> int:
         log.error("PDF folder not found: %s", args.pdf_dir)
         return 1
 
+    embedder = EmbeddingManager()  # load the model first, so a failure here can't leave a reset (empty) store
     store = VectorStore(reset=args.reset)
-
-    n = ingest(args.pdf_dir, store, EmbeddingManager())
+    n = ingest(args.pdf_dir, store, embedder)
     log.info("Done: %d chunks from %s, %d in store", n, args.pdf_dir, store.collection.count())
     return 0
 
