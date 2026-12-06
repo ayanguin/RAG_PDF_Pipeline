@@ -18,7 +18,7 @@ RAG_PDF_Pipeline/
 ├── tests/
 │   └── test_pipeline.py    pipeline tests with a fake embedder (no model download)
 ├── data/
-│   ├── pdf/                input PDFs (searched recursively)
+│   ├── pdf/                input PDFs (searched recursively, git-ignored)
 │   └── vector_store/       ChromaDB files (generated, git-ignored)
 ├── notebook/               original exploration notebooks (not used by the pipeline)
 ├── .env.example            template for .env (API keys, model names, paths)
