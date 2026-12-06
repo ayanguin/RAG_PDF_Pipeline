@@ -19,3 +19,6 @@ data/vector_store/
 .env
 .DS_Store
 .pytest_cache/
+
+# Local PDF corpus (not published)
+data/pdf/**/*.pdf
