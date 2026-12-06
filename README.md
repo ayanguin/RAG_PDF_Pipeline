@@ -44,6 +44,16 @@ scripts/ingest.sh                # index everything in data/pdf/
 scripts/ask.sh "How is a steering vector computed?"
 ```
 
+Without uv, use the pinned requirements file instead of `uv sync`:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirement.txt
+```
+
+`requirement.txt` is generated from `uv.lock`; after changing dependencies, regenerate it with
+`uv export --frozen --no-dev --no-hashes --no-emit-project -o requirement.txt`.
+
 Useful options:
 
 ```bash
